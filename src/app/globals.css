@@ -1,0 +1,203 @@
+@import "tailwindcss";
+@import "lenis/dist/lenis.css";
+
+/*
+ * Premora Living: a warm, gallery-like system drawn from the showroom and the logo.
+ * Ivory paper, sand plinths, walnut walls and near-black ink. Champagne-bronze gold is the
+ * one metal, used as hairlines, numerals and hover light, never as large fills.
+ * Bodoni Moda (display) echoes the high-contrast serif "P"; Jost (text) carries the art-deco stair.
+ */
+@theme {
+  --color-paper: #fbf8f3;
+  --color-ivory: #f5efe6;
+  --color-sand: #e6dac8;
+  --color-sand-deep: #cfbda4;
+  --color-taupe: #8d7c69;
+  --color-walnut: #3a2a1f;
+  --color-walnut-deep: #221810;
+  --color-ink: #16120f;
+  --color-body: #4b4139;
+  --color-muted: #877a6d;
+  --color-line: rgb(22 18 15 / 0.12);
+  --color-line-light: rgb(245 239 230 / 0.16);
+  --color-gold: #b8925a;
+  --color-gold-light: #e7d3a9;
+  --color-gold-deep: #8a6634;
+  --color-emerald: #1e4a3d;
+
+  --font-sans: var(--font-jost), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bodoni), "Didot", "Bodoni 72", Georgia, serif;
+
+  --ease-lux: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-curtain: cubic-bezier(0.76, 0, 0.24, 1);
+
+  --animate-marquee: marquee 60s linear infinite;
+  --animate-marquee-rev: marquee-rev 70s linear infinite;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-spin-slow: spin 40s linear infinite;
+
+  @keyframes marquee {
+    to { transform: translateX(-50%); }
+  }
+  @keyframes marquee-rev {
+    from { transform: translateX(-50%); }
+    to { transform: translateX(0); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    background: var(--color-paper);
+  }
+  body {
+    @apply bg-paper font-sans text-body antialiased;
+    font-weight: 350;
+  }
+  h1, h2, h3 {
+    @apply font-display font-normal text-ink;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  ::selection { background: var(--color-gold-light); color: var(--color-ink); }
+  :focus-visible { @apply outline-1 outline-offset-4 outline-gold; }
+  img { user-select: none; -webkit-user-drag: none; }
+}
+
+/* ---------- Utilities ---------- */
+
+/* Small uppercase label used above headings. */
+.eyebrow {
+  @apply font-sans text-[0.7rem] font-medium uppercase text-taupe;
+  letter-spacing: 0.32em;
+}
+/* The one metal: a champagne-to-bronze gradient for words, numerals and rules. */
+.text-gold {
+  background: linear-gradient(105deg, #8a6634 0%, #c9a468 38%, #ecd9b0 55%, #b8925a 75%, #8a6634 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.text-gold-shimmer { animation: shimmer 6s ease-in-out infinite; }
+@keyframes shimmer {
+  0%, 100% { background-position: 0% 0; }
+  50% { background-position: 100% 0; }
+}
+.bg-gold {
+  background: linear-gradient(105deg, #8a6634 0%, #c9a468 40%, #ecd9b0 55%, #b8925a 80%);
+}
+.rule-gold {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #b8925a 20%, #e7d3a9 50%, #b8925a 80%, transparent);
+}
+/* Arched frame, from the alcove in the showroom. */
+.arch { border-radius: 999px 999px 0 0; }
+.arch-sm { border-radius: 200px 200px 0 0; }
+
+/* Paper grain over the whole page. */
+.grain {
+  pointer-events: none;
+  position: fixed;
+  inset: -50%;
+  z-index: 60;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.fade-x { mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+
+/* Underline that draws in from the left on hover. */
+.link-draw {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.6s var(--ease-lux);
+}
+.link-draw:hover, .link-draw:focus-visible { background-size: 100% 1px; }
+
+/* Hide scrollbars on horizontal rails while keeping them scrollable. */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ---------- Scroll reveal (visible without JS; RevealObserver opts the page in) ---------- */
+[data-reveal] {
+  transition: opacity 1.1s var(--ease-lux), transform 1.1s var(--ease-lux);
+  transition-delay: calc(var(--d, 0) * 1ms);
+}
+.reveal-ready [data-reveal]:not([data-shown]) {
+  opacity: 0;
+  transform: translateY(28px);
+}
+/* Image curtain: the picture is uncovered from the bottom up and settles from a slight zoom. */
+[data-curtain] { overflow: hidden; }
+[data-curtain] > * {
+  transition: clip-path 1.5s var(--ease-curtain), transform 1.9s var(--ease-lux);
+  transition-delay: calc(var(--d, 0) * 1ms);
+}
+.reveal-ready [data-curtain]:not([data-shown]) > * {
+  clip-path: inset(100% 0 0 0);
+  transform: scale(1.18);
+}
+[data-curtain][data-shown] > * { clip-path: inset(0 0 0 0); }
+
+/* Headline lines that rise out of a mask. */
+.line-mask { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.line-mask > span { display: block; transition: transform 1.3s var(--ease-lux); transition-delay: calc(var(--d, 0) * 1ms); }
+.reveal-ready [data-reveal-lines]:not([data-shown]) .line-mask > span { transform: translateY(110%); }
+
+/* ---------- Intro (first visit per session) ----------
+   Pure CSS so it can never block the page: an inline script adds .intro to <html>
+   only when the visitor hasn't seen it this session. */
+.intro-veil { display: none; }
+html.intro .intro-veil {
+  display: grid;
+  animation: veil-out 1.1s var(--ease-curtain) 2.5s forwards;
+}
+html.intro body { overflow: hidden; }
+html.intro.intro-done body { overflow: auto; }
+.intro-logo { animation: logo-in 1.4s var(--ease-lux) 0.15s both; }
+.intro-rule { animation: rule-in 1.2s var(--ease-curtain) 0.7s both; transform-origin: center; }
+.intro-word > span { display: inline-block; animation: letter-in 1s var(--ease-lux) both; animation-delay: calc(1000ms + var(--i) * 45ms); }
+.intro-sub { animation: fade-in 1s ease 1.7s both; }
+@keyframes veil-out { to { clip-path: inset(0 0 100% 0); visibility: hidden; } }
+@keyframes logo-in {
+  from { clip-path: inset(100% 0 0 0); transform: translateY(16px); opacity: 0.2; }
+  to { clip-path: inset(0 0 0 0); transform: none; opacity: 1; }
+}
+@keyframes rule-in { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes letter-in { from { opacity: 0; transform: translateY(0.6em); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* Hero entrance: delayed when the intro plays so the two never overlap. */
+.hero-in { animation: hero-rise 1.4s var(--ease-lux) both; animation-delay: calc(var(--d, 0) * 1ms + 150ms); }
+html.intro .hero-in { animation-delay: calc(var(--d, 0) * 1ms + 2900ms); }
+@keyframes hero-rise { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+.hero-curtain { animation: hero-curtain 1.8s var(--ease-curtain) both; animation-delay: calc(var(--d, 0) * 1ms + 100ms); }
+html.intro .hero-curtain { animation-delay: calc(var(--d, 0) * 1ms + 2800ms); }
+@keyframes hero-curtain { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+/* ---------- Custom cursor (fine pointers only) ---------- */
+@media (hover: hover) and (pointer: fine) {
+  .has-cursor, .has-cursor * { cursor: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+  html.intro .intro-veil { display: none; }
+  html.intro body { overflow: auto; }
+  .reveal-ready [data-reveal]:not([data-shown]) { opacity: 1; transform: none; }
+  .reveal-ready [data-curtain]:not([data-shown]) > * { clip-path: none; transform: none; }
+  .reveal-ready [data-reveal-lines]:not([data-shown]) .line-mask > span { transform: none; }
+}
