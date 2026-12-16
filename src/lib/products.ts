@@ -7,7 +7,10 @@ export type CategorySlug =
   | "candlelight"
   | "botanicals"
   | "soft-furnishings"
-  | "objets";
+  | "objets"
+  | "rugs"
+  | "centre-tables"
+  | "side-tables";
 
 export type Room = "Living" | "Bedroom" | "Dining" | "Entryway" | "Study";
 
@@ -22,6 +25,9 @@ export const CATEGORIES: Category[] = [
   { slug: "candlelight", name: "Candlelight", blurb: "Brass, flame, ritual", cover: "candle-brass-lit" },
   { slug: "botanicals", name: "Botanicals", blurb: "Green that stays", cover: "plant-monstera" },
   { slug: "soft-furnishings", name: "Soft Furnishings", blurb: "Texture you can feel", cover: "cushion-stack" },
+  { slug: "rugs", name: "Rugs", blurb: "The ground a room stands on", cover: "rug-ivory-persian" },
+  { slug: "centre-tables", name: "Centre Tables", blurb: "Where a room gathers", cover: "ctable-oval-pedestal" },
+  { slug: "side-tables", name: "Side Tables", blurb: "Small, and quietly essential", cover: "stable-nesting" },
   { slug: "objets", name: "Objets", blurb: "The finishing line", cover: "objets-vase-black" },
 ];
 
@@ -108,6 +114,23 @@ const ROWS: Row[] = [
   ["damask-ivory-cushion", "Damask Ivory Cushion", "soft-furnishings", 2400, "cushion-floral", "Cotton, faux fur trim", "45 × 45 cm", "Ivory, pewter", ["Living", "Bedroom"], "A pewter damask motif printed on soft ivory cotton. Pair it with a faux fur throw for winter."],
   ["ochre-onyx-cushion-set", "Ochre & Onyx Cushions, set of 3", "soft-furnishings", 4900, "cushion-brown", "Velvet, bouclé, woven jute", "45 × 45 cm", "Ochre, black, tan", ["Living", "Bedroom"], "Mustard velvet, black bouclé and a woven tan square: three textures that make a plain sofa feel styled.", "featured"],
   ["ikat-chevron-set", "Ikat Chevron Cushions, set of 4", "soft-furnishings", 5600, "cushion-stack", "Handwoven cotton", "45 × 45 cm", "Saffron, rose, indigo", ["Living"], "Bold handwoven chevrons in festive saffron and rose. Colour for a neutral room, made in India.", "new"],
+
+  // Rugs
+  ["kashan-ivory-rug", "Kashan Ivory Rug", "rugs", 24500, "rug-ivory-persian", "Hand-knotted wool", "160 × 230 cm", "Ivory, madder red", ["Living", "Bedroom"], "A classic Kashan medallion on an ivory field, framed by a deep madder border. Soft underfoot and made to last generations.", "featured"],
+  ["silverleaf-fringe-rug", "Silverleaf Fringe Rug", "rugs", 18900, "rug-rolled-silver", "Wool and viscose", "200 × 290 cm", "Silver grey, champagne", ["Living", "Dining"], "A traditional border pattern woven in silver and champagne, with a hand-knotted fringe and a gentle sheen.", "new"],
+  ["indigo-block-dhurrie", "Indigo Block-Print Dhurrie", "rugs", 9800, "rug-indigo-dhurrie", "Flat-woven cotton", "150 × 240 cm", "Indigo, white", ["Living", "Study"], "A flat-woven dhurrie with hand-block motifs in deep indigo. Light, reversible and easy to live with."],
+  ["crimson-diamond-rug", "Crimson Diamond Rug", "rugs", 16400, "rug-crimson-diamond", "Hand-knotted wool", "140 × 200 cm", "Crimson, ivory, navy", ["Living", "Entryway"], "A tribal diamond medallion in rich crimson. The warmest way to anchor a seating area or an entrance."],
+
+  // Centre tables
+  ["luna-oval-centre-table", "Luna Oval Centre Table", "centre-tables", 32500, "ctable-oval-pedestal", "Oak veneer, bronze base", "120 × 60 × 32 cm", "Natural oak, bronze", ["Living"], "A long, soft oval top floating on a sculpted bronze pedestal. Low and calm, made for a generous sofa.", "featured,new"],
+  ["kaath-rustic-centre-table", "Kaath Rustic Centre Table", "centre-tables", 27800, "ctable-rustic", "Reclaimed solid wood", "110 × 60 × 38 cm", "Waxed natural", ["Living"], "Thick reclaimed planks with rounded edges and an open shelf below. Every knot and grain is different."],
+  ["vitrine-glass-centre-table", "Vitrine Glass Centre Table", "centre-tables", 29900, "ctable-glass-walnut", "Walnut, steel, tempered glass", "100 × 60 × 42 cm", "Walnut, matte black", ["Living", "Study"], "A walnut drawer box inside a black steel and glass frame. Display your favourite books beneath the top."],
+
+  // Side tables
+  ["trio-nesting-tables", "Trio Nesting Tables", "side-tables", 12900, "stable-nesting", "Solid mango wood", "H 45 / 40 / 35 cm", "Honey", ["Living", "Bedroom"], "Three waterfall-edge tables that tuck inside each other. Pull one out for a cup of tea, or all three for guests.", "new"],
+  ["reader-c-side-table", "Reader C Side Table", "side-tables", 9400, "stable-walnut-c", "Solid oak", "45 × 35 × 58 cm", "Walnut stain", ["Living", "Study"], "A C-shaped table that slides over the sofa arm, with a shelf for the books you are halfway through."],
+  ["noir-pedestal-side-table", "Noir Pedestal Side Table", "side-tables", 11200, "stable-black-pedestal", "Lacquered MDF, steel base", "50 × 50 × 55 cm", "Gloss black", ["Living", "Bedroom"], "A glossy black top on a square pedestal. Sharp, graphic and perfect beside a pale sofa."],
+  ["cubby-bedside-table", "Cubby Bedside Table", "side-tables", 7900, "stable-cubby", "Solid pine", "48 × 32 × 55 cm", "Weathered natural", ["Bedroom", "Study"], "Two open cubbies for books and baskets, on splayed mid-century legs. Simple and warm by a bed."],
 
   // Objets
   ["monochrome-objets", "Monochrome Objets", "objets", 5400, "objets-vase-black", "Ceramic, resin", "H 14 – 30 cm", "Ivory, matte black", ["Living", "Study"], "A white ceramic vase with two black sculptural pieces, ready-styled for a shelf or coffee table."],

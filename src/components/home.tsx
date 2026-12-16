@@ -2,9 +2,9 @@
 
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
-import { useRef, useState } from "react";
-import { AnimatePresence, motion, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
-import { CATEGORIES, FEATURED, PRODUCTS, ROOMS, coverImage, productsIn, type Room } from "@/lib/products";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useScroll, useTransform, type MotionValue } from "motion/react";
+import { CATEGORIES, FEATURED, PRODUCTS, ROOMS, productsIn, type Room } from "@/lib/products";
 import { STORE, formatPrice, whatsappLink } from "@/lib/site";
 import { ArrowLink, Eyebrow, Parallax, ProductCard, RevealTitle, ScrollText } from "./ui";
 
@@ -16,7 +16,7 @@ export function Hero() {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const archScale = useTransform(scrollYProgress, [0, 1], [1, 0.9]);
-  const imgY = useTransform(scrollYProgress, [0, 1], ["0%", "18%"]);
+  const imgY = useTransform(scrollYProgress, [0, 1], ["0%", "-8%"]);
   const textY = useTransform(scrollYProgress, [0, 1], ["0%", "-30%"]);
   const smallY = useTransform(scrollYProgress, [0, 1], ["0%", "-60%"]);
 
@@ -27,7 +27,7 @@ export function Hero() {
       <div className="relative mx-auto grid max-w-[1600px] items-center gap-12 px-5 pb-16 md:px-10 lg:min-h-[calc(100svh-8rem)] lg:grid-cols-[1.05fr_1fr] lg:gap-6">
         <motion.div style={{ y: textY }} className="relative z-10">
           <p className="hero-in eyebrow flex items-center gap-4" style={css({ "--d": 0 })}>
-            <span className="h-px w-10 bg-gold" /> Home Decor Showroom · Ahmedabad
+            <span className="h-px w-10 bg-gold" /> Home Decor Showroom Â· Ahmedabad
           </p>
           <h1 className="mt-8 text-[clamp(2.9rem,5.8vw,6.4rem)] leading-[0.98]">
             <span className="line-mask"><span className="hero-in" style={css({ "--d": 100 })}>Unique pieces.</span></span>
@@ -55,26 +55,7 @@ export function Hero() {
         </motion.div>
 
         <div className="relative mx-auto w-full max-w-[560px] lg:mr-0">
-          <motion.div style={{ scale: archScale }} className="hero-curtain arch relative aspect-[4/5] overflow-hidden bg-sand" data-cursor="Explore">
-            <Link href="/collections/" aria-label="Explore the collection" className="absolute inset-0">
-              <motion.img
-                src="/images/scenes/living-fireplace.jpg"
-                alt="A warm living room styled with Premora Living pieces"
-                style={{ y: imgY }}
-                className="absolute inset-0 h-[118%] w-full object-cover"
-              />
-            </Link>
-          </motion.div>
-          {/* floating product vignette */}
-          <motion.div style={{ y: smallY }} className="absolute -bottom-6 -left-4 w-[38%] md:-left-16">
-            <div className="hero-in animate-float rounded-sm bg-paper p-2 shadow-[0_30px_60px_-20px_rgb(34_24_16/0.35)]" style={css({ "--d": 900 })}>
-              <img src="/images/products/vase-ivory.jpg" alt="" className="aspect-[4/5] w-full object-cover" />
-              <div className="flex items-center justify-between px-1 pb-1 pt-3">
-                <span className="font-display text-sm text-ink">Lune Ring Vase</span>
-                <span className="text-xs text-taupe">{formatPrice(3200)}</span>
-              </div>
-            </div>
-          </motion.div>
+          <HeroShowcase scale={archScale} imgY={imgY} cardY={smallY} />
           {/* rotating seal */}
           <div className="hero-in absolute -right-2 top-[8%] md:-right-10" style={css({ "--d": 1100 })}>
             <Seal />
@@ -92,6 +73,89 @@ export function Hero() {
   );
 }
 
+const SHOWCASE = [
+  "aurelia-open-frame-clock",
+  "lune-ring-vase",
+  "kiri-column-lamp",
+  "versailles-gilt-mirror",
+  "swan-arc-sculpture",
+  "indigo-bud-vase",
+  "deepa-brass-stand",
+]
+  .map((slug) => PRODUCTS.find((p) => p.slug === slug))
+  .filter((p): p is (typeof PRODUCTS)[number] => !!p);
+const SHOWCASE_MS = 3800;
+
+/** The hero arch: single pieces crossfading one after another, with the floating card naming the piece and its price. */
+function HeroShowcase({ scale, imgY, cardY }: { scale: MotionValue<number>; imgY: MotionValue<string>; cardY: MotionValue<string> }) {
+  const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    if (paused) return;
+    const t = window.setTimeout(() => setI((n) => (n + 1) % SHOWCASE.length), SHOWCASE_MS);
+    return () => window.clearTimeout(t);
+  }, [i, paused]);
+  const p = SHOWCASE[i];
+  const cat = CATEGORIES.find((c) => c.slug === p.category);
+
+  return (
+    <div onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+      <motion.div style={{ scale }} className="hero-curtain arch relative aspect-[4/5] overflow-hidden bg-sand">
+        <Link href={`/pieces/${p.slug}/`} aria-label={`View ${p.name}`} className="absolute inset-0">
+          <motion.div style={{ y: imgY }} className="absolute inset-0 h-[112%]">
+            {SHOWCASE.map((s, n) => (
+              <img
+                key={s.slug}
+                src={s.image}
+                alt={n === i ? s.name : ""}
+                loading={n < 2 ? "eager" : "lazy"}
+                className={`absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-[1600ms] ease-[var(--ease-lux)] ${
+                  n === i ? "scale-100 opacity-100" : "scale-[1.06] opacity-0"
+                }`}
+              />
+            ))}
+          </motion.div>
+          <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-walnut-deep/25 to-transparent" />
+        </Link>
+      </motion.div>
+
+      {/* floating card, synced to the piece */}
+      <motion.div style={{ y: cardY }} className="absolute -bottom-2 -left-4 w-[44%] md:-left-16 md:w-[40%]">
+        <div className="hero-in rounded-sm bg-paper/95 p-4 shadow-[0_30px_60px_-20px_rgb(34_24_16/0.35)] backdrop-blur" style={css({ "--d": 900 })}>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={p.slug}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <p className="eyebrow !text-[0.58rem]">{cat?.name}</p>
+              <Link href={`/pieces/${p.slug}/`} className="mt-2 block font-display text-lg leading-tight text-ink hover:text-gold-deep md:text-xl">
+                {p.name}
+              </Link>
+              <div className="relative mt-3 flex items-center justify-between pt-3">
+                <span className="absolute inset-x-0 top-0 h-px bg-line">
+                  <span
+                    key={`${i}-${paused}`}
+                    className="absolute inset-y-0 left-0 bg-gold"
+                    style={paused ? { width: "100%" } : { animation: `showcase-fill ${SHOWCASE_MS}ms linear forwards` }}
+                  />
+                </span>
+                <span className="text-sm tracking-wide text-ink">{formatPrice(p.price)}</span>
+                <span className="font-display text-xs text-gold">
+                  {String(i + 1).padStart(2, "0")} / {String(SHOWCASE.length).padStart(2, "0")}
+                </span>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </motion.div>
+      <style>{`@keyframes showcase-fill{from{width:0}to{width:100%}}`}</style>
+    </div>
+  );
+}
+
 function Seal() {
   return (
     <div className="relative grid h-32 w-32 place-items-center md:h-40 md:w-40">
@@ -100,7 +164,7 @@ function Seal() {
           <path id="seal" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" />
         </defs>
         <text className="fill-current font-sans text-[13px] uppercase" style={{ letterSpacing: "0.3em" }}>
-          <textPath href="#seal">Premora Living · Home Decor · Ahmedabad ·</textPath>
+          <textPath href="#seal">Premora Living Â· Home Decor Â· Ahmedabad Â·</textPath>
         </text>
       </svg>
       <div className="grid h-16 w-16 place-items-center rounded-full bg-paper shadow-[0_10px_30px_-10px_rgb(34_24_16/0.3)] md:h-20 md:w-20">
@@ -150,121 +214,13 @@ export function Statement() {
               ["Wide range", "Every decor need, one showroom."],
               ["Fair pricing", "Premium looks, honest prices."],
             ].map(([t, d], i) => (
-              <div key={t} data-reveal style={css({ "--d": i * 120 })}>
+              <div key={t} data-reveal className="text-center sm:text-left" style={css({ "--d": i * 120 })}>
                 <p className="font-display text-sm text-gold">0{i + 1}</p>
                 <h3 className="mt-3 text-2xl">{t}</h3>
-                <p className="mt-3 max-w-xs leading-relaxed">{d}</p>
+                <p className="mx-auto mt-3 max-w-xs leading-relaxed sm:mx-0">{d}</p>
               </div>
             ))}
           </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ---------------------------------------------------------------- Category index */
-
-export function CategoryIndex() {
-  const [active, setActive] = useState<number | null>(null);
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const sx = useSpring(x, { stiffness: 120, damping: 20, mass: 0.6 });
-  const sy = useSpring(y, { stiffness: 120, damping: 20, mass: 0.6 });
-  const ref = useRef<HTMLDivElement>(null);
-
-  return (
-    <section className="bg-ivory py-28 md:py-40">
-      <div className="mx-auto max-w-[1600px] px-5 md:px-10">
-        <div className="flex flex-wrap items-end justify-between gap-8">
-          <div>
-            <Eyebrow>The collections</Eyebrow>
-            <RevealTitle text="Nine ways to finish|<em class='text-gold'>a room</em>" className="mt-6 text-5xl leading-[1.02] md:text-7xl" />
-          </div>
-          <div data-reveal>
-            <ArrowLink href="/collections/">View all {PRODUCTS.length} pieces</ArrowLink>
-          </div>
-        </div>
-
-        {/* Desktop: an index list with an image that follows the cursor */}
-        <div
-          ref={ref}
-          className="relative mt-16 hidden md:block"
-          onMouseMove={(e) => {
-            const r = ref.current!.getBoundingClientRect();
-            x.set(e.clientX - r.left);
-            y.set(e.clientY - r.top);
-          }}
-          onMouseLeave={() => setActive(null)}
-        >
-          <ul className="border-t border-line">
-            {CATEGORIES.map((c, i) => (
-              <li key={c.slug} data-reveal style={css({ "--d": i * 50 })}>
-                <Link
-                  href={`/collections/?c=${c.slug}`}
-                  onMouseEnter={() => setActive(i)}
-                  className="group grid grid-cols-[4rem_1fr_auto_auto] items-center gap-6 border-b border-line py-6 transition-colors duration-500"
-                >
-                  <span className="font-sans text-xs tracking-[0.2em] text-taupe">0{i + 1}</span>
-                  <span
-                    className={`font-display text-4xl transition-all duration-700 ease-[var(--ease-lux)] lg:text-6xl ${
-                      active === i ? "translate-x-4 italic text-gold-deep" : active === null ? "text-ink" : "text-ink/30"
-                    }`}
-                  >
-                    {c.name}
-                  </span>
-                  <span className={`text-sm italic transition-opacity duration-500 ${active === i ? "opacity-100" : "opacity-0"} font-display text-taupe`}>
-                    {c.blurb}
-                  </span>
-                  <span className="w-20 text-right text-xs uppercase tracking-[0.2em] text-taupe">
-                    {productsIn(c.slug).length} pcs
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <motion.div
-            style={{ x: sx, y: sy }}
-            className="pointer-events-none absolute left-0 top-0 z-10"
-            aria-hidden
-          >
-            <AnimatePresence>
-              {active !== null && (
-                <motion.div
-                  key="frame"
-                  initial={{ opacity: 0, scale: 0.6 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.6 }}
-                  transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                  className="arch relative -ml-[8.5rem] -mt-[11rem] h-[22rem] w-[17rem] overflow-hidden shadow-2xl"
-                >
-                  {CATEGORIES.map((c, i) => (
-                    <img
-                      key={c.slug}
-                      src={coverImage(c)}
-                      alt=""
-                      className={`absolute inset-0 h-full w-full object-cover transition-all duration-700 ${
-                        active === i ? "scale-100 opacity-100" : "scale-110 opacity-0"
-                      }`}
-                    />
-                  ))}
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </motion.div>
-        </div>
-
-        {/* Mobile: a swipeable rail of arch cards */}
-        <div className="no-scrollbar -mx-5 mt-12 flex snap-x gap-4 overflow-x-auto px-5 md:hidden">
-          {CATEGORIES.map((c) => (
-            <Link key={c.slug} href={`/collections/?c=${c.slug}`} className="w-[62vw] shrink-0 snap-start">
-              <div className="arch aspect-[3/4] overflow-hidden">
-                <img src={coverImage(c)} alt="" className="h-full w-full object-cover" />
-              </div>
-              <p className="mt-4 font-display text-2xl text-ink">{c.name}</p>
-              <p className="text-sm italic text-taupe">{c.blurb}</p>
-            </Link>
-          ))}
         </div>
       </div>
     </section>
@@ -290,8 +246,8 @@ export function SignaturePieces() {
 
   return (
     <section className="relative bg-paper py-24 md:py-32">
-      <div className="mx-auto mb-10 flex w-full max-w-[1600px] items-end justify-between gap-6 px-5 md:px-10">
-        <div>
+      <div className="mx-auto mb-10 flex w-full max-w-[1600px] flex-col items-center gap-8 px-5 text-center md:flex-row md:items-end md:justify-between md:gap-6 md:px-10 md:text-left">
+        <div className="w-full min-w-0 md:w-auto">
           <Eyebrow>Signature pieces</Eyebrow>
           <RevealTitle text="The pieces our clients|<em class='text-gold'>ask for by name</em>" className="mt-6 text-4xl leading-[1.04] md:text-6xl" />
         </div>

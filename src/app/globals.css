@@ -53,8 +53,10 @@
   html {
     -webkit-text-size-adjust: 100%;
     background: var(--color-paper);
+    overflow-x: clip; /* phones must never pan sideways */
   }
   body {
+    overflow-x: clip;
     @apply bg-paper font-sans text-body antialiased;
     font-weight: 350;
   }
@@ -104,7 +106,7 @@
 .grain {
   pointer-events: none;
   position: fixed;
-  inset: -50%;
+  inset: 0; /* kept inside the viewport: an oversized fixed layer lets phones pan sideways */
   z-index: 60;
   opacity: 0.05;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -201,3 +203,9 @@ html.intro .hero-curtain { animation-delay: calc(var(--d, 0) * 1ms + 2800ms); }
   .reveal-ready [data-curtain]:not([data-shown]) > * { clip-path: none; transform: none; }
   .reveal-ready [data-reveal-lines]:not([data-shown]) .line-mask > span { transform: none; }
 }
+
+/* Gold line that traces around the highlighted object in the room drawing. */
+.room-trace { stroke-dashoffset: 1; animation: room-trace 1.6s var(--ease-curtain) forwards; }
+@keyframes room-trace { to { stroke-dashoffset: 0; } }
+.room-caption { animation: room-caption 0.7s var(--ease-lux) both; }
+@keyframes room-caption { from { opacity: 0; transform: translateY(60%); } to { opacity: 1; transform: none; } }

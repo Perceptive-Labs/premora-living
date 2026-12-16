@@ -163,8 +163,8 @@ export function RevealTitle({
 
 export function Eyebrow({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
-    <p className={`eyebrow flex items-center gap-4 ${className}`}>
-      <span className="h-px w-10 bg-gold" />
+    <p className={`eyebrow flex items-center gap-4 whitespace-nowrap ${className}`}>
+      <span className="h-px w-10 shrink-0 bg-gold" />
       {children}
     </p>
   );
