@@ -29,18 +29,23 @@ export function Hero() {
           <p className="hero-in eyebrow flex items-center gap-4" style={css({ "--d": 0 })}>
             <span className="h-px w-10 bg-gold" /> Home Decor Showroom · Ahmedabad
           </p>
-          <h1 className="mt-8 text-[clamp(3.1rem,7.4vw,7.6rem)] leading-[0.95]">
-            <span className="line-mask"><span className="hero-in" style={css({ "--d": 100 })}>Objects that</span></span>
-            <span className="line-mask"><span className="hero-in" style={css({ "--d": 200 })}>make a house</span></span>
+          <h1 className="mt-8 text-[clamp(2.9rem,5.8vw,6.4rem)] leading-[0.98]">
+            <span className="line-mask"><span className="hero-in" style={css({ "--d": 100 })}>Unique pieces.</span></span>
+            <span className="line-mask"><span className="hero-in" style={css({ "--d": 200 })}>One place.</span></span>
             <span className="line-mask">
               <span className="hero-in" style={css({ "--d": 300 })}>
-                feel <em className="text-gold text-gold-shimmer pr-2">collected.</em>
+                <em className="text-gold text-gold-shimmer pr-2">Better prices.</em>
               </span>
             </span>
           </h1>
-          <p className="hero-in mt-8 max-w-md text-lg leading-relaxed text-body" style={css({ "--d": 450 })}>
-            Clocks, vessels, lamps and sculptural pieces, chosen one at a time for homes that are lived in and loved.
-          </p>
+          <ul className="hero-in mt-9 flex flex-wrap gap-x-6 gap-y-3 text-[0.7rem] font-medium uppercase tracking-[0.24em] text-body" style={css({ "--d": 450 })}>
+            {["Unique collections", "Every decor need", "Prices you won't find elsewhere"].map((t) => (
+              <li key={t} className="flex items-center gap-3">
+                <span className="h-1.5 w-1.5 rotate-45 bg-gold" />
+                {t}
+              </li>
+            ))}
+          </ul>
           <div className="hero-in mt-10 flex flex-wrap items-center gap-8" style={css({ "--d": 600 })}>
             <ArrowLink href="/collections/">Explore the collection</ArrowLink>
             <Link href="/visit/" className="link-draw text-[0.72rem] font-medium uppercase tracking-[0.26em] text-taupe hover:text-ink">
@@ -137,13 +142,13 @@ export function Statement() {
         <div>
           <ScrollText
             className="font-display text-[clamp(1.9rem,3.6vw,3.6rem)] leading-[1.18] text-ink"
-            text="Premora Living is a showroom in Ahmedabad for people who furnish slowly. We look for pieces with *weight, *craft and a little *theatre, then place them so you can see how they live together, before they live with you."
+            text="*Unique pieces, a *wide range and *fair prices, all under one roof in Ahmedabad."
           />
           <div className="mt-16 grid gap-10 border-t border-line pt-10 sm:grid-cols-3">
             {[
-              ["Curated", "Each piece is chosen for its material, its line and how it ages."],
-              ["Styled", "We show pieces together, in vignettes, the way they will sit at home."],
-              ["In person", "Everything you see here is on our floor to touch, lift and compare."],
+              ["Unique collections", "Pieces you won't see everywhere."],
+              ["Wide range", "Every decor need, one showroom."],
+              ["Fair pricing", "Premium looks, honest prices."],
             ].map(([t, d], i) => (
               <div key={t} data-reveal style={css({ "--d": i * 120 })}>
                 <p className="font-display text-sm text-gold">0{i + 1}</p>
@@ -266,51 +271,60 @@ export function CategoryIndex() {
   );
 }
 
-/* ---------------------------------------------------------------- Signature pieces (pinned horizontal scroll) */
+/* ---------------------------------------------------------------- Signature pieces (manual rail) */
 
 export function SignaturePieces() {
-  const ref = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
-  // Desktop only: the row is pinned and slides sideways with the scroll. On phones it is a normal
-  // swipeable rail, so it must not move with the page scroll (that made the cards slide out of view).
-  const x = useTransform(scrollYProgress, (v) => {
+  const [edge, setEdge] = useState({ start: true, end: false });
+  const update = () => {
     const el = track.current;
-    if (!el || !window.matchMedia("(min-width: 768px)").matches) return 0;
-    return -v * Math.max(0, el.scrollWidth - window.innerWidth);
-  });
-  const progress = useTransform(scrollYProgress, [0, 1], ["0%", "100%"]);
+    if (!el) return;
+    setEdge({ start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth > el.scrollWidth - 8 });
+  };
+  const go = (dir: 1 | -1) => {
+    const el = track.current;
+    if (!el) return;
+    const card = el.querySelector<HTMLElement>("[data-card]");
+    el.scrollBy({ left: dir * ((card?.offsetWidth ?? 320) + 40) * (window.innerWidth >= 768 ? 2 : 1), behavior: "smooth" });
+  };
 
   return (
-    <section ref={ref} className="relative bg-paper md:h-[340vh]">
-      <div className="top-0 flex flex-col justify-center overflow-hidden py-24 md:sticky md:h-screen md:py-0">
-        <div className="mx-auto mb-8 flex w-full max-w-[1600px] items-end justify-between gap-6 px-5 md:px-10">
-          <div>
-            <Eyebrow>Signature pieces</Eyebrow>
-            <RevealTitle text="The pieces our clients|<em class='text-gold'>ask for by name</em>" className="mt-6 text-4xl leading-[1.04] md:text-6xl" />
-          </div>
-          <div className="hidden w-48 md:block">
-            <div className="h-px w-full bg-line">
-              <motion.div style={{ width: progress }} className="h-px bg-gold" />
-            </div>
-            <p className="mt-3 text-right text-[0.65rem] uppercase tracking-[0.3em] text-taupe">Scroll to browse</p>
-          </div>
+    <section className="relative bg-paper py-24 md:py-32">
+      <div className="mx-auto mb-10 flex w-full max-w-[1600px] items-end justify-between gap-6 px-5 md:px-10">
+        <div>
+          <Eyebrow>Signature pieces</Eyebrow>
+          <RevealTitle text="The pieces our clients|<em class='text-gold'>ask for by name</em>" className="mt-6 text-4xl leading-[1.04] md:text-6xl" />
         </div>
-        <motion.div
-          ref={track}
-          style={{ x }}
-          className="no-scrollbar flex gap-6 overflow-x-auto px-5 max-md:snap-x md:gap-10 md:overflow-visible md:px-10"
-        >
-          {FEATURED.map((p, i) => (
-            <div key={p.slug} className="w-[72vw] shrink-0 snap-start sm:w-[44vw] md:w-[min(22vw,40vh)] md:min-w-[240px]">
-              <p className="mb-4 font-display text-sm text-gold">{String(i + 1).padStart(2, "0")}</p>
-              <ProductCard p={p} index={i} />
-            </div>
+        <div className="flex shrink-0 gap-3" data-reveal>
+          {([-1, 1] as const).map((d) => (
+            <button
+              key={d}
+              onClick={() => go(d)}
+              disabled={d === -1 ? edge.start : edge.end}
+              aria-label={d === -1 ? "Previous pieces" : "Next pieces"}
+              className="grid h-12 w-12 place-items-center rounded-full border border-ink/20 text-ink transition-all duration-500 hover:border-ink hover:bg-ink hover:text-ivory disabled:pointer-events-none disabled:opacity-30"
+            >
+              <svg viewBox="0 0 24 24" className={`h-4 w-4 ${d === -1 ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth={1.2} aria-hidden>
+                <path d="M4 12h15m-5-6 6 6-6 6" />
+              </svg>
+            </button>
           ))}
-          <div className="flex w-[60vw] shrink-0 items-center justify-center md:w-[22vw]">
-            <ArrowLink href="/collections/">See everything</ArrowLink>
+        </div>
+      </div>
+      <div
+        ref={track}
+        onScroll={update}
+        className="no-scrollbar flex snap-x snap-mandatory scroll-px-5 gap-6 overflow-x-auto px-5 md:scroll-px-10 md:gap-10 md:px-10"
+      >
+        {FEATURED.map((p, i) => (
+          <div key={p.slug} data-card className="w-[72vw] shrink-0 snap-start sm:w-[44vw] md:w-[min(22vw,40vh)] md:min-w-[260px]">
+            <p className="mb-4 font-display text-sm text-gold">{String(i + 1).padStart(2, "0")}</p>
+            <ProductCard p={p} index={i} />
           </div>
-        </motion.div>
+        ))}
+        <div className="flex w-[60vw] shrink-0 snap-start items-center justify-center md:w-[22vw]">
+          <ArrowLink href="/collections/">See everything</ArrowLink>
+        </div>
       </div>
     </section>
   );
