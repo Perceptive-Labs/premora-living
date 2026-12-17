@@ -1,12 +1,11 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { categoryBySlug, productBySlug } from "@/lib/products";
-import { REELS, reelPoster, reelVideo, type Reel } from "@/lib/reels";
-import { STORE, formatPrice } from "@/lib/site";
+import { categoryBySlug } from "@/lib/products";
+import { REELS, reelPoster, reelPreview, reelVideo, type Reel } from "@/lib/reels";
+import { STORE } from "@/lib/site";
 import { Eyebrow, RevealTitle } from "./ui";
 
 type Lenis = { stop(): void; start(): void };
@@ -30,8 +29,8 @@ function Arrow({ dir = 1 }: { dir?: 1 | -1 }) {
   );
 }
 
-/** A silent looping clip that only plays while it is (mostly) on screen. */
-function ReelVideo({ reel, className = "", eager = false }: { reel: Reel; className?: string; eager?: boolean }) {
+/** The tile's 6 s silent preview, playing only while it is (mostly) on screen. */
+function ReelPreview({ reel, className = "" }: { reel: Reel; className?: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const v = ref.current;
@@ -50,21 +49,52 @@ function ReelVideo({ reel, className = "", eager = false }: { reel: Reel; classN
   return (
     <video
       ref={ref}
-      src={reelVideo(reel)}
+      src={reelPreview(reel)}
       poster={reelPoster(reel)}
       muted
       loop
       playsInline
-      preload={eager ? "auto" : "metadata"}
+      preload="metadata"
       aria-hidden
       className={`h-full w-full object-cover ${className}`}
     />
   );
 }
 
+/** The full reel, with sound. Opening the viewer is a tap, so browsers allow sound; if one refuses, it plays muted. */
+function FullReel({ reel, muted, onMuted }: { reel: Reel; muted: boolean; onMuted: (m: boolean) => void }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    v.muted = muted;
+    v.play().catch(() => {
+      v.muted = true;
+      onMuted(true);
+      v.play().catch(() => {});
+    });
+    // only on mount: later mute changes are applied below without restarting
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (ref.current) ref.current.muted = muted;
+  }, [muted]);
+  return (
+    <video
+      ref={ref}
+      src={reelVideo(reel)}
+      poster={reelPoster(reel)}
+      loop
+      playsInline
+      preload="auto"
+      className="h-full w-full object-cover"
+    />
+  );
+}
+
 /**
- * "Seen in their homes": short reels in a manual rail (inspired by Nvision's "Worn by Our Clients").
- * Each reel opens a viewer with the piece it features: browse only, so it links to the piece, never to a buy flow.
+ * "On Instagram": showroom reels in a manual rail (inspired by Nvision's "Worn by Our Clients").
+ * Tiles loop a short silent preview; a tap opens the full reel with sound and the collections seen in it.
  */
 export function Reels() {
   const track = useRef<HTMLDivElement>(null);
@@ -90,10 +120,10 @@ export function Reels() {
 
       <div className="relative mx-auto mb-12 flex w-full max-w-[1600px] flex-col items-center gap-8 px-5 text-center md:mb-16 md:flex-row md:items-end md:justify-between md:gap-6 md:px-10 md:text-left">
         <div className="w-full min-w-0 md:w-auto">
-          <Eyebrow className="text-gold-light/80">Seen in their homes</Eyebrow>
-          <RevealTitle text="Our pieces,|<em class='text-gold'>in your homes.</em>" className="mt-6 text-4xl leading-[1.04] text-ivory md:text-6xl" />
+          <Eyebrow className="text-gold-light/80">On Instagram</Eyebrow>
+          <RevealTitle text="Walk the store,|<em class='text-gold'>before you visit.</em>" className="mt-6 text-4xl leading-[1.04] text-ivory md:text-6xl" />
           <p data-reveal className="mx-auto mt-6 max-w-md text-sm leading-relaxed text-ivory/60 md:mx-0 md:text-base">
-            Reels our clients have shared after taking a piece home. Tap one to see what they styled.
+            Reels from our showroom floor in Tragad, by our team and creators who came by. Tap one to watch it with sound.
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-3" data-reveal>
@@ -126,7 +156,6 @@ export function Reels() {
         className="no-scrollbar relative flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 md:scroll-px-10 md:gap-6 md:px-10"
       >
         {REELS.map((r, i) => {
-          const p = productBySlug(r.product);
           return (
             <button
               key={r.id}
@@ -138,22 +167,18 @@ export function Reels() {
               data-cursor="Play"
             >
               <div className={`relative aspect-[9/16] overflow-hidden bg-walnut ${i % 2 ? "rounded-[3px]" : "arch-sm"}`}>
-                <ReelVideo reel={r} className="transition-transform duration-[1.2s] ease-[var(--ease-lux)] group-hover:scale-[1.04]" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/0 to-black/25" />
+                <ReelPreview reel={r} className="transition-transform duration-[1.2s] ease-[var(--ease-lux)] group-hover:scale-[1.04]" />
+                <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/35 to-transparent" />
                 <span className="absolute right-3.5 top-3.5 text-ivory/90">
                   <InstagramGlyph />
                 </span>
                 <span className="absolute left-3.5 top-3.5 font-display text-xs text-gold-light/90">{String(i + 1).padStart(2, "0")}</span>
-                <div className="absolute inset-x-4 bottom-4">
-                  <p className="font-display text-lg italic leading-snug text-ivory md:text-xl">{r.caption}</p>
-                  {p && (
-                    <p className="mt-2 text-[0.6rem] font-medium uppercase tracking-[0.24em] text-gold-light/85">
-                      {p.name} · {formatPrice(p.price)}
-                    </p>
-                  )}
-                </div>
                 <span className="absolute inset-0 ring-1 ring-inset ring-gold-light/0 transition-[box-shadow] duration-500 group-hover:ring-gold-light/50" />
               </div>
+              <p className="mt-5 font-display text-lg italic leading-snug text-ivory transition-colors duration-500 group-hover:text-gold-light md:text-xl">{r.caption}</p>
+              <p className="mt-2 text-[0.6rem] font-medium uppercase tracking-[0.24em] text-gold-light/70">
+                {r.length} · {r.credit ?? "Showroom tour"}
+              </p>
             </button>
           );
         })}
@@ -178,8 +203,8 @@ export function Reels() {
 
 function ReelViewer({ index, onIndex, onClose }: { index: number; onIndex: (i: number) => void; onClose: () => void }) {
   const reel = REELS[index];
-  const p = productBySlug(reel.product);
-  const cat = p ? categoryBySlug(p.category) : undefined;
+  const cats = reel.categories.map(categoryBySlug).filter((c) => c !== undefined);
+  const [muted, setMuted] = useState(false);
   const n = REELS.length;
   const step = useCallback((d: 1 | -1) => onIndex((index + d + n) % n), [index, n, onIndex]);
 
@@ -225,11 +250,20 @@ function ReelViewer({ index, onIndex, onClose }: { index: number; onIndex: (i: n
         <div className="relative h-[52svh] w-full shrink-0 bg-walnut-deep md:h-full">
           <AnimatePresence mode="wait">
             <motion.div key={reel.id} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }}>
-              <ReelVideo reel={reel} eager />
+              <FullReel reel={reel} muted={muted} onMuted={setMuted} />
             </motion.div>
           </AnimatePresence>
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/50 to-transparent" />
-          <p className="pointer-events-none absolute bottom-4 left-5 right-5 font-display text-xl italic text-ivory md:text-2xl">{reel.caption}</p>
+          <button
+            type="button"
+            onClick={() => setMuted((m) => !m)}
+            aria-label={muted ? "Turn sound on" : "Turn sound off"}
+            className="absolute left-3 top-3 grid h-10 w-10 place-items-center rounded-full bg-black/45 text-ivory backdrop-blur-sm transition-colors hover:bg-black/60"
+          >
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.4} aria-hidden>
+              <path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" />
+              {muted ? <path d="m16 9.5 5 5m0-5-5 5" /> : <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />}
+            </svg>
+          </button>
           <button
             type="button"
             onClick={onClose}
@@ -247,7 +281,7 @@ function ReelViewer({ index, onIndex, onClose }: { index: number; onIndex: (i: n
           <div className="hidden items-center justify-between border-b border-line px-6 py-5 md:flex md:px-8 md:py-6">
             <p className="eyebrow flex items-center gap-3 whitespace-nowrap">
               <span className="h-px w-8 shrink-0 bg-gold" />
-              Seen in their homes
+              From the showroom
             </p>
             <button
               type="button"
@@ -262,21 +296,25 @@ function ReelViewer({ index, onIndex, onClose }: { index: number; onIndex: (i: n
           </div>
 
           <div className="flex-1 overflow-y-auto px-6 py-7 md:px-8 md:py-10">
-            <p className="text-[0.6rem] font-medium uppercase tracking-[0.3em] text-taupe">The piece in this reel</p>
-            {p && (
-              <Link href={`/pieces/${p.slug}/`} onClick={onClose} className="group mt-5 flex items-center gap-5">
-                <span className="arch-sm block h-28 w-[5.5rem] shrink-0 overflow-hidden bg-ivory">
-                  <img src={p.image} alt={p.name} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                </span>
-                <span className="min-w-0">
-                  {cat && <span className="block text-[0.58rem] font-medium uppercase tracking-[0.26em] text-taupe">{cat.name}</span>}
-                  <span className="mt-1.5 block font-display text-2xl leading-tight text-ink">{p.name}</span>
-                  <span className="mt-1 block text-sm text-body">{formatPrice(p.price)}</span>
-                  <span className="link-draw mt-3 inline-block text-[0.62rem] font-medium uppercase tracking-[0.26em] text-gold-deep">View piece →</span>
-                </span>
-              </Link>
-            )}
-            {p && <p className="mt-8 max-w-sm border-t border-line pt-6 text-sm leading-relaxed text-body">{p.description}</p>}
+            <h3 className="font-display text-2xl italic leading-snug text-ink md:text-3xl">{reel.caption}</h3>
+            <p className="mt-2 text-[0.6rem] font-medium uppercase tracking-[0.24em] text-taupe">
+              {reel.length} · {reel.credit ?? "Showroom tour"}
+            </p>
+            <p className="mt-5 text-sm leading-relaxed text-body">{reel.note}</p>
+            <p className="mt-8 border-t border-line pt-6 text-[0.6rem] font-medium uppercase tracking-[0.3em] text-taupe">Seen in this reel</p>
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {cats.map((c) => (
+                <li key={c.slug}>
+                  <Link
+                    href={`/collections/?c=${c.slug}`}
+                    onClick={onClose}
+                    className="inline-flex items-center rounded-full border border-line px-4 py-2 text-[0.62rem] font-medium uppercase tracking-[0.2em] text-ink transition-colors duration-500 hover:border-ink hover:bg-ink hover:text-paper"
+                  >
+                    {c.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
 
           <div className="flex items-center justify-between border-t border-line px-6 py-4 md:px-8">
