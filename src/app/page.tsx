@@ -1,12 +1,13 @@
+import { Reels } from "@/components/Reels";
 import { RoomIndex } from "@/components/RoomIndex";
-import { CategoryMarquee, ClockWall, Hero, InstagramBand, ShopByRoom, Showroom, SignaturePieces, Statement } from "@/components/home";
+import { CategoryMarquee, ClockWall, Hero, InstagramBand, ShopByRoom, Showroom, SignaturePieces } from "@/components/home";
 
 export default function Home() {
   return (
     <>
       <Hero />
       <CategoryMarquee />
-      <Statement />
+      <Reels />
       <RoomIndex />
       <SignaturePieces />
       <ClockWall />

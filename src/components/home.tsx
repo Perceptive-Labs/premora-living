@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { CATEGORIES, FEATURED, PRODUCTS, ROOMS, productsIn, type Room } from "@/lib/products";
 import { STORE, formatPrice, whatsappLink } from "@/lib/site";
-import { ArrowLink, Eyebrow, Parallax, ProductCard, RevealTitle, ScrollText } from "./ui";
+import { ArrowLink, Eyebrow, Parallax, ProductCard, RevealTitle } from "./ui";
 
 const css = (v: Record<string, number | string>) => v as React.CSSProperties;
 
@@ -191,39 +191,6 @@ export function CategoryMarquee() {
         ))}
       </div>
     </div>
-  );
-}
-
-/* ---------------------------------------------------------------- Statement */
-
-export function Statement() {
-  return (
-    <section className="mx-auto max-w-[1600px] px-5 py-32 md:px-10 md:py-48">
-      <div className="grid gap-12 lg:grid-cols-[0.35fr_1fr]">
-        <div data-reveal>
-          <Eyebrow>Our way</Eyebrow>
-        </div>
-        <div>
-          <ScrollText
-            className="font-display text-[clamp(1.9rem,3.6vw,3.6rem)] leading-[1.18] text-ink"
-            text="*Unique pieces, a *wide range and *fair prices, all under one roof in Ahmedabad."
-          />
-          <div className="mt-16 grid gap-10 border-t border-line pt-10 sm:grid-cols-3">
-            {[
-              ["Unique collections", "Pieces you won't see everywhere."],
-              ["Wide range", "Every decor need, one showroom."],
-              ["Fair pricing", "Premium looks, honest prices."],
-            ].map(([t, d], i) => (
-              <div key={t} data-reveal className="text-center sm:text-left" style={css({ "--d": i * 120 })}>
-                <p className="font-display text-sm text-gold">0{i + 1}</p>
-                <h3 className="mt-3 text-2xl">{t}</h3>
-                <p className="mx-auto mt-3 max-w-xs leading-relaxed sm:mx-0">{d}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
   );
 }
 
