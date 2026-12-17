@@ -10,7 +10,8 @@ export type CategorySlug =
   | "objets"
   | "rugs"
   | "centre-tables"
-  | "side-tables";
+  | "side-tables"
+  | "photo-frames";
 
 export type Room = "Living" | "Bedroom" | "Dining" | "Entryway" | "Study";
 
@@ -28,6 +29,7 @@ export const CATEGORIES: Category[] = [
   { slug: "rugs", name: "Rugs", blurb: "The ground a room stands on", cover: "rug-ivory-persian" },
   { slug: "centre-tables", name: "Centre Tables", blurb: "Where a room gathers", cover: "ctable-oval-pedestal" },
   { slug: "side-tables", name: "Side Tables", blurb: "Small, and quietly essential", cover: "stable-nesting" },
+  { slug: "photo-frames", name: "Photo Frames", blurb: "Stories for the walls", cover: "frame-gilt-wall" },
   { slug: "objets", name: "Objets", blurb: "The finishing line", cover: "objets-vase-black" },
 ];
 
@@ -131,6 +133,12 @@ const ROWS: Row[] = [
   ["reader-c-side-table", "Reader C Side Table", "side-tables", 9400, "stable-walnut-c", "Solid oak", "45 × 35 × 58 cm", "Walnut stain", ["Living", "Study"], "A C-shaped table that slides over the sofa arm, with a shelf for the books you are halfway through."],
   ["noir-pedestal-side-table", "Noir Pedestal Side Table", "side-tables", 11200, "stable-black-pedestal", "Lacquered MDF, steel base", "50 × 50 × 55 cm", "Gloss black", ["Living", "Bedroom"], "A glossy black top on a square pedestal. Sharp, graphic and perfect beside a pale sofa."],
   ["cubby-bedside-table", "Cubby Bedside Table", "side-tables", 7900, "stable-cubby", "Solid pine", "48 × 32 × 55 cm", "Weathered natural", ["Bedroom", "Study"], "Two open cubbies for books and baskets, on splayed mid-century legs. Simple and warm by a bed."],
+
+  // Photo frames
+  ["medici-gilt-frame", "Medici Gilt Frame", "photo-frames", 16800, "frame-gilt-wall", "Carved wood, gold leaf", "60 × 80 cm", "Antique gold", ["Living", "Entryway"], "A deeply carved gilt frame in the old-master manner. Hang it empty as a statement, or let it hold the one photograph that matters.", "new"],
+  ["baroque-tabletop-frame", "Baroque Tabletop Frame", "photo-frames", 4200, "frame-gilt-table", "Cast resin, glass", "For 20 × 25 cm photos", "Aged gold", ["Living", "Bedroom"], "An ornate gold frame with an easel back, sized for a mantel, a console or a bedside table."],
+  ["noir-gallery-set", "Noir Gallery Set of 4", "photo-frames", 7900, "frame-gallery-black", "Pine, glass, acid-free mounts", "4 frames, 30 × 40 to 40 × 30 cm", "Matte black", ["Living", "Study"], "Four slim black frames with white mounts, laid out to hang together as a ready-made gallery wall."],
+  ["walnut-moulded-frame", "Walnut Moulded Frame", "photo-frames", 3600, "frame-walnut", "Solid wood, glass", "For 30 × 40 cm photos", "Walnut stain", ["Bedroom", "Study"], "A classic stepped moulding in a warm walnut stain. Quiet enough for any photograph, and for any wall."],
 
   // Objets
   ["monochrome-objets", "Monochrome Objets", "objets", 5400, "objets-vase-black", "Ceramic, resin", "H 14 – 30 cm", "Ivory, matte black", ["Living", "Study"], "A white ceramic vase with two black sculptural pieces, ready-styled for a shelf or coffee table."],

@@ -160,17 +160,23 @@ export function RoomIndex() {
                   </svg>
 
                   {/* markers */}
-                  {ROOM_ITEMS.map((it, i) => {
+                  {ROOM_ITEMS.flatMap((it, i) => {
                     const on = active === i;
-                    return (
+                    return it.pins.map(([x, y], k) => (
                       <span
-                        key={it.category}
+                        key={`${it.category}-${k}`}
                         className="absolute -translate-x-1/2 -translate-y-1/2"
-                        style={{ left: `${Math.min(97, Math.max(2.5, (it.pin[0] / W) * 100))}%`, top: `${Math.min(95, (it.pin[1] / H) * 100)}%` }}
+                        style={{ left: `${Math.min(97, Math.max(2.5, (x / W) * 100))}%`, top: `${Math.min(95, (y / H) * 100)}%` }}
                         onMouseEnter={() => enter(i)}
                         onMouseLeave={() => leave(i)}
                       >
-                        <Link href={`/collections/?c=${it.category}`} aria-label={it.label} className="grid h-7 w-7 place-items-center">
+                        <Link
+                          href={`/collections/?c=${it.category}`}
+                          aria-label={it.label}
+                          aria-hidden={k > 0 || undefined}
+                          tabIndex={k > 0 ? -1 : undefined}
+                          className="grid h-7 w-7 place-items-center"
+                        >
                           <span
                             className={`rounded-full transition-all duration-500 ease-[var(--ease-lux)] ${
                               on ? "h-3.5 w-3.5 bg-gold shadow-[0_0_0_5px_rgb(251_248_243/0.85),0_0_0_6px_rgb(184_146_90/0.5)]" : "h-2 w-2 bg-gold/70 shadow-[0_0_0_3px_rgb(251_248_243/0.7)]"
@@ -178,7 +184,7 @@ export function RoomIndex() {
                           />
                         </Link>
                       </span>
-                    );
+                    ));
                   })}
 
                   {/* corner registration marks */}
